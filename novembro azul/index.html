@@ -1,0 +1,836 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Novembro Azul - Conscientização sobre o Câncer de Próstata</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        :root {
+            --azul-principal: #0066cc;
+            --azul-escuro: #003d80;
+            --azul-claro: #d8ecff;
+            --cinza-claro: #f5f7fb;
+            --cinza-escuro: #2f2f2f;
+            --branco: #ffffff;
+            --base-font-size: 16px; /* Base font size */
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', sans-serif; }
+        body { background-color: var(--cinza-claro); color: var(--cinza-escuro); line-height: 1.7; font-size: var(--base-font-size); }
+
+        header {
+            background: linear-gradient(135deg, var(--azul-principal), var(--azul-escuro));
+            padding: 2rem 1rem;
+            text-align: center;
+            color: var(--branco);
+            position: relative;
+        }
+        .logo-container { display: flex; align-items: center; justify-content: center; gap: 1rem; }
+        .logo { width: 80px; height: 80px; border-radius: 50%; background: var(--branco); display: flex; justify-content: center; align-items: center; }
+        .logo i { font-size: 2.5rem; color: var(--azul-escuro); }
+        h1 { font-size: 2.6rem; font-weight: 700; }
+        .subtitle { font-size: 1.1rem; opacity: 0.9; }
+
+        .font-size-buttons {
+            position: absolute;
+            bottom: 1rem;
+            right: 1rem;
+            display: flex;
+            gap: 0.5rem;
+        }
+        .font-size-buttons button {
+            background-color: rgba(255, 255, 255, 0.2);
+            border: 1px solid var(--branco);
+            color: var(--branco);
+            padding: 0.3rem 0.6rem;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: background-color 0.3s ease;
+        }
+        .font-size-buttons button:hover {
+            background-color: rgba(255, 255, 255, 0.4);
+        }
+
+        nav { background: var(--branco); box-shadow: 0 2px 8px rgba(0,0,0,0.1); position: sticky; top: 0; z-index: 100; }
+        .nav-container { max-width: 1200px; margin: auto; display: flex; justify-content: center; gap: 2rem; padding: 0.7rem; flex-wrap: wrap; }
+        .nav-links-wrapper .nav-link { 
+            text-decoration: none; color: var(--cinza-escuro); font-weight: 600; padding: 0.5rem 1rem; border-radius: 5px; 
+        }
+        .nav-links-wrapper .nav-link:hover { background: var(--azul-claro); color: var(--azul-escuro); }
+        .nav-links-wrapper .nav-link.active {
+            background: var(--azul-principal);
+            color: var(--branco);
+            pointer-events: none;
+        }
+
+        /* Oculta o hambúrguer por padrão em telas maiores */
+        .hamburger {
+            display: none; 
+            background: none;
+            border: none;
+            color: var(--cinza-escuro);
+            font-size: 1.5rem;
+            cursor: pointer;
+            padding: 0.5rem;
+        }
+
+        section { max-width: 1200px; margin: auto; padding: 3rem 1rem; }
+        /* Ajuste para o título da seção para acomodar o botão de leitura */
+        .section-title { 
+            text-align: center; 
+            font-size: 2rem; 
+            color: var(--azul-escuro); 
+            margin-bottom: 1.5rem;
+            display: flex; /* Para alinhar o título e o botão */
+            justify-content: center;
+            align-items: center;
+            gap: 10px; /* Espaço entre o título e o botão */
+        }
+        /* Estilo para o botão de leitura */
+        .read-button {
+            background: none;
+            border: none;
+            color: var(--azul-principal); /* Cor do ícone */
+            font-size: 1.5rem; /* Tamanho do ícone */
+            cursor: pointer;
+            padding: 0;
+            transition: color 0.3s ease;
+        }
+        .read-button:hover {
+            color: var(--azul-escuro);
+        }
+
+
+        .card { background: var(--branco); padding: 2rem; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.08); }
+        .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px,1fr)); gap: 1.5rem; }
+        .stat-number { font-size: 2.6rem; color: var(--azul-principal); font-weight: bold; }
+
+        .info-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px,1fr)); gap: 1.5rem; margin-top: 1.5rem; }
+        .info-item { display: flex; gap: 1rem; }
+        .info-icon { width: 45px; height: 45px; background: var(--azul-claro); color: var(--azul-escuro); display: flex; justify-content: center; align-items: center; border-radius: 50%; font-size: 1.2rem; }
+
+        .chart-container { height: 500px; margin-top: 2rem; }
+        .series-selector { display: flex; flex-wrap: wrap; gap: .8rem; justify-content: center; margin-top: 1rem; }
+
+        table { width: 100%; border-collapse: collapse; margin-top: 2rem; }
+        th, td { padding: .7rem; border-bottom: 1px solid #ddd; text-align: center; }
+        th { background: var(--azul-claro); color: var(--azul-escuro); }
+
+        .error-message { background: #f8d7da; color: #721c24; padding: 1rem; border-radius: 8px; margin: 1rem 0; }
+
+        footer { background: var(--azul-escuro); color: var(--branco); padding: 2rem 1rem; text-align: center; margin-top: 3rem; }
+        .footer-links a { color: var(--branco); margin: 0 .5rem; text-decoration: none; }
+        .footer-links a:hover { text-decoration: underline; }
+
+        #backToTopBtn {
+            display: none;
+            position: fixed;
+            bottom: 20px;
+            right: 30px;
+            z-index: 99;
+            border: none;
+            outline: none;
+            background-color: var(--azul-principal);
+            color: white;
+            cursor: pointer;
+            padding: 15px;
+            border-radius: 10px;
+            font-size: 18px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+            transition: background-color 0.3s, opacity 0.3s;
+        }
+
+        #backToTopBtn:hover {
+            background-color: var(--azul-escuro);
+        }
+
+        /* --- Responsive Styles --- */
+
+        /* Mobile-first adjustments for small screens */
+        @media (max-width: 768px) {
+            header {
+                padding: 1.5rem 1rem;
+            }
+            .logo-container {
+                flex-direction: column;
+                gap: 0.5rem;
+            }
+            .logo {
+                width: 60px;
+                height: 60px;
+            }
+            .logo i {
+                font-size: 2rem;
+            }
+            h1 {
+                font-size: 2rem;
+            }
+            .subtitle {
+                font-size: 1rem;
+            }
+
+            .font-size-buttons {
+                position: static; /* Remove absolute positioning */
+                margin-top: 1rem;
+                justify-content: center;
+                gap: 0.3rem;
+            }
+            .font-size-buttons button {
+                padding: 0.2rem 0.5rem;
+                font-size: 0.8rem;
+            }
+
+            /* Novo CSS para o menu hambúrguer */
+            .hamburger {
+                display: block; /* Mostrar o botão de hambúrguer em mobile */
+            }
+            .nav-container {
+                justify-content: space-between; /* Ajusta o espaçamento quando o hambúrguer aparece */
+                align-items: center;
+                padding: 0.7rem 1rem; /* Adiciona padding para o botão */
+            }
+
+            .nav-links-wrapper {
+                display: none; /* Esconder os links por padrão em mobile */
+                flex-direction: column;
+                width: 100%;
+                position: absolute; /* Posiciona o menu abaixo da barra de navegação */
+                top: 100%; /* Coloca o menu logo abaixo da nav */
+                left: 0;
+                background: var(--branco);
+                box-shadow: 0 8px 16px rgba(0,0,0,0.1);
+                border-top: 1px solid var(--cinza-claro);
+                z-index: 99;
+                padding-bottom: 1rem;
+            }
+
+            .nav-links-wrapper.active {
+                display: flex; /* Mostrar os links quando a classe 'active' estiver presente */
+            }
+
+            .nav-links-wrapper .nav-link {
+                width: auto; /* Remove a largura fixa */
+                text-align: left; /* Alinha o texto à esquerda */
+                padding: 0.8rem 1rem;
+                border-bottom: 1px solid var(--cinza-claro); /* Adiciona um separador entre os links */
+            }
+
+            .nav-links-wrapper .nav-link:last-child {
+                border-bottom: none;
+            }
+
+            /* Fim do novo CSS para o menu hambúrguer */
+
+
+            section {
+                padding: 2rem 1rem;
+            }
+            .section-title {
+                font-size: 1.8rem;
+                flex-direction: column; /* Empilha título e botão em mobile */
+                gap: 5px;
+            }
+
+            .card {
+                padding: 1.5rem;
+            }
+            .grid-2 {
+                grid-template-columns: 1fr; /* Stack stats vertically */
+            }
+            .stat-number {
+                font-size: 2.2rem;
+            }
+
+            .info-grid {
+                grid-template-columns: 1fr; /* Stack info items vertically */
+            }
+            .info-item {
+                flex-direction: column; /* Stack icon and text */
+                align-items: center;
+                text-align: center;
+                gap: 0.5rem;
+            }
+            .info-icon {
+                width: 40px;
+                height: 40px;
+                font-size: 1rem;
+            }
+
+            .chart-container {
+                height: 350px; /* Adjust chart height for mobile */
+            }
+
+            table, thead, tbody, th, td, tr {
+                display: block; /* Make table responsive by stacking cells */
+            }
+            thead tr {
+                position: absolute;
+                top: -9999px;
+                left: -9999px;
+            }
+            tr { border: 1px solid #ccc; margin-bottom: 0.5rem; border-radius: 8px; overflow: hidden; }
+            td {
+                border: none;
+                border-bottom: 1px solid #eee;
+                position: relative;
+                padding-left: 50%;
+                text-align: right;
+            }
+            td:before {
+                position: absolute;
+                top: 0;
+                left: 6px;
+                width: 45%;
+                padding-right: 10px;
+                white-space: nowrap;
+                text-align: left;
+                font-weight: bold;
+            }
+            /* Labeling the data cells */
+            td:nth-of-type(1):before { content: "Procedimento"; }
+            td:nth-of-type(2):before { content: "Jan/25"; }
+            td:nth-of-type(3):before { content: "Fev/25"; }
+            td:nth-of-type(4):before { content: "Mar/25"; }
+            td:nth-of-type(5):before { content: "Abr/25"; }
+            td:nth-of-type(6):before { content: "Mai/25"; }
+            td:nth-of-type(7):before { content: "Jun/25"; }
+            td:nth-of-type(8):before { content: "Jul/25"; }
+            td:nth-of-type(9):before { content: "Ago/25"; }
+            /* Add more for other months if present */
+        }
+
+        /* Adjustments for even smaller screens (e.g., old smartphones) */
+        @media (max-width: 480px) {
+            h1 {
+                font-size: 1.8rem;
+            }
+            .subtitle {
+                font-size: 0.9rem;
+            }
+            .section-title {
+                font-size: 1.5rem;
+            }
+            .card {
+                padding: 1rem;
+            }
+            .stat-number {
+                font-size: 2rem;
+            }
+            #backToTopBtn {
+                padding: 10px;
+                font-size: 16px;
+                bottom: 15px;
+                right: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="logo-container">
+        <div class="logo" aria-label="Laço Azul Novembro Azul"><i class="fa-solid fa-ribbon"></i></div>
+        <div>
+            <h1>Novembro Azul</h1>
+            <p class="subtitle">Conscientização e prevenção ao câncer de próstata</p>
+        </div>
+    </div>
+    <div class="font-size-buttons">
+        <button onclick="changeFontSize(-2)">A-</button>
+        <button onclick="changeFontSize(0)">Padrão</button>
+        <button onclick="changeFontSize(2)">A+</button>
+    </div>
+</header>
+
+<nav>
+    <div class="nav-container">
+        <!-- Botão Hambúrguer -->
+        <button class="hamburger" aria-label="Abrir menu de navegação">
+            <i class="fa-solid fa-bars"></i>
+        </button>
+        <!-- Adicione uma nova classe 'nav-links-wrapper' para o contêiner dos links -->
+        <div class="nav-links-wrapper">
+            <a href="#sobre" class="nav-link">Sobre</a>
+            <a href="#dados" class="nav-link">Dados</a>
+            <a href="#prevencao" class="nav-link">Prevenção</a>
+            <a href="#diagnostico" class="nav-link">Diagnóstico</a>
+            <a href="#vida-ativa" class="nav-link">Vida Ativa</a>
+            <a href="#privacidade" class="nav-link">Privacidade</a>
+        </div>
+    </div>
+</nav>
+
+<main>
+<section id="sobre">
+    <h2 class="section-title">
+        Sobre o Novembro Azul
+        <button class="read-button" aria-label="Ler esta seção" onclick="readSectionContent('sobre')"><i class="fa-solid fa-volume-up"></i></button>
+    </h2>
+    <div class="card">
+        <p>Novembro Azul é uma campanha mundial que destaca a importância do cuidado com a saúde do homem e do diagnóstico precoce do câncer de próstata.</p>
+        <div class="grid-2">
+            <div><div class="stat-number">71.730</div><p>Novos casos estimados por ano no Brasil</p></div>
+            <div><div class="stat-number">1º</div><p>Câncer mais comum entre homens (exceto pele não-melanoma)</p></div>
+        </div>
+    </div>
+</section>
+
+<section id="dados">
+    <h2 class="section-title">
+        Dados de Procedimentos - Juiz de Fora/MG
+        <button class="read-button" aria-label="Ler esta seção" onclick="readSectionContent('dados')"><i class="fa-solid fa-volume-up"></i></button>
+    </h2>
+    <div class="card">
+        <p>Dados demonstrando a jornada de cuidado no SUS.</p>
+        <div id="errorMessage" class="error-message" style="display:none;"></div>
+        <div id="seriesSelector" class="series-selector"></div>
+        <div class="chart-container"><canvas id="mainChart"></canvas></div>
+        <table id="dataTable"></table>
+    </div>
+</section>
+
+<section id="prevencao">
+    <h2 class="section-title">
+        Prevenção e Fatores de Risco
+        <button class="read-button" aria-label="Ler esta seção" onclick="readSectionContent('prevencao')"><i class="fa-solid fa-volume-up"></i></button>
+    </h2>
+    <div class="card">
+        <div class="info-grid">
+            <div class="info-item"><div class="info-icon"><i class="fa-solid fa-triangle-exclamation"></i></div><p>Sintomas podem não aparecer no início, por isso o acompanhamento é essencial.</p></div>
+            <div class="info-item"><div class="info-icon"><i class="fa-solid fa-user-doctor"></i></div><p>O exame de toque é rápido e salva vidas.</p></div>
+            <div class="info-item"><div class="info-icon"><i class="fa-solid fa-droplet"></i></div><p>O exame de PSA mede níveis do Antígeno Prostático Específico.</p></div>
+            <div class="info-item"><div class="info-icon"><i class="fa-solid fa-bowl-food"></i></div><p>Alimentação equilibrada reduz riscos.</p></div>
+        </div>
+    </div>
+</section>
+
+<section id="diagnostico">
+    <h2 class="section-title">
+        Diagnóstico e Tratamento
+        <button class="read-button" aria-label="Ler esta seção" onclick="readSectionContent('diagnostico')"><i class="fa-solid fa-volume-up"></i></button>
+    </h2>
+    <div class="card">
+        <p>Quando exames preventivos indicam alterações, exames adicionais podem ser necessários para confirmar o diagnóstico e escolher o melhor tratamento.</p>
+        <ul style="margin-left:1.5rem; margin-top:1rem;">
+            <li>Vigilância Ativa</li>
+            <li>Cirurgia (Prostatectomia Radical)</li>
+            <li>Radioterapia</li>
+            <li>Hormonioterapia</li>
+            <li>Quimioterapia</li>
+        </ul>
+    </div>
+</section>
+
+<section id="vida-ativa">
+    <h2 class="section-title">
+        Cuide-se em Juiz de Fora
+        <button class="read-button" aria-label="Ler esta seção" onclick="readSectionContent('vida-ativa')"><i class="fa-solid fa-volume-up"></i></button>
+    </h2>
+    <div class="card">
+        <p>A atividade física reduz riscos e melhora a saúde geral. Locais públicos para praticar:</p>
+        <ul style="margin-left:1.5rem; margin-top:1rem;">
+            <li><a href="https://www.google.com.br/maps/place/Museu+Mariano+Procópio/@-21.7472022,-43.3607374,19z/data=!4m6!3m5!1s0x989c917a68ac2b:0x6002ab99115a4764!8m2!3d-21.7460133!4d-43.3600285!16s%2Fm%2F025x7t9?entry=ttu&g_ep=EgoyMDI1MTEwOS4wIKXMDSoASAFQAw%3D%3D" target="_blank">Museu Mariano Procópio</a></li>
+            <li><a href="https://www.google.com.br/maps/place/Via+Local,+1660-1850+-+Universidade+Federal+de+Juiz+de+Fora+-+Ufjf,+Universidade+Federal+de+Juiz+de+Fora,+São+Pedro,+Juiz+de+Fora+-+MG,+Brasil/@-21.77419,-43.3697049,17z/data=!3m1!4b1!4m6!3m5!1s0x989b7571f33cc9:0x115b43960b67c58f!8m2!3d-21.77419!4d-43.36713!16s%2Fg%2F11rsl7ylv5?entry=ttu&g_ep=EgoyMDI1MTEwOS4wIKXMDSoASAFQAw%3D%3D" target="_blank">Anel Viário da UFJF</a></li>
+            <li><a href="https://www.google.com.br/maps/place/Parque+Natural+Municipal+da+Lajinha/@-21.7924874,-43.3692612,17z/data=!3m1!4b1!4m6!3m5!1s0x989b00f75c8195:0x593a6395333ff4d!8m2!3d-21.7924874!4d-43.3666863!16s%2Fg%2F1234tcbq?entry=ttu&g_ep=EgoyMDI1MTEwOS4wIKXMDSoASAFQAw%3D%3D" target="_blank">Parque da Lajinha</a></li>
+            <li><a href="https://www.google.com.br/maps/place/Praça+Cívica/@-21.774778,-43.371106,17z/data=!3m1!4b1!4m6!3m5!1s0x989b9fe54ed147:0x2fca66e8b373c549!8m2!3d-21.774778!4d-43.3685311!16s%2Fg%2F11b6hkmnv0?entry=ttu&g_ep=EgoyMDI1MTEwOS4wIKXMDSoASAFQAw%3D%3D" target="_blank">Praça Cívica da UFJF</a></li>
+        </ul>
+        <p style="margin-top:1rem; font-weight:600;">Cuide do corpo e da mente. Seu futuro agradece.</p>
+    </div>
+</section>
+
+<section id="privacidade">
+    <h2 class="section-title">
+        Privacidade e LGPD
+        <button class="read-button" aria-label="Ler esta seção" onclick="readSectionContent('privacidade')"><i class="fa-solid fa-volume-up"></i></button>
+    </h2>
+    <div class="card">
+        <p>Esta página não coleta dados pessoais. Todas as informações exibidas são públicas e anonimizadas, respeitando as normas da LGPD.</p>
+    </div>
+</section>
+
+</main>
+
+<button onclick="topFunction()" id="backToTopBtn" title="Ir para o topo"><i class="fa-solid fa-arrow-up"></i></button>
+
+<footer>
+    <p>Novembro Azul • Juiz de Fora</p>
+    <div class="footer-links">
+        <a href="https://www.inca.gov.br" target="_blank">INCA</a>
+        <a href="https://www.portaldaurologia.org.br" target="_blank">SBU</a>
+        <a href="https://datasus.saude.gov.br" target="_blank">DATASUS</a>
+    </div>
+</footer>
+
+<script>
+let chartData = [];
+
+const colors = {
+    "Consultas Especializadas": '#0066cc',
+    "Exames de PSA": '#17a2b8',
+    "Biópsias de Próstata": '#28a745'
+};
+
+function parseCSV(csvText) {
+    try {
+        const lines = csvText.trim().split('\n').filter(line => line.trim() !== '');
+        
+        if (lines.length === 0) {
+            throw new Error('CSV vazio');
+        }
+        
+        const headers = lines[0].split(';').map(h => h.trim());
+        const months = headers.slice(1);
+        
+        console.log('Headers:', headers);
+        console.log('Meses:', months);
+        
+        const monthlyData = months.map(month => ({ "Mês": month }));
+
+        const map = {
+            "0301010072 CONSULTA MEDICA EM ATENCAO ESPECIALIZADA": "Consultas Especializadas",
+            "0202030105 DOSAGEM DE ANTIGENO PROSTATICO ESPECIFICO (PSA)": "Exames de PSA",
+            "0201010410 BIOPSIA DE PROSTATA": "Biópsias de Próstata"
+        };
+
+        for (let i = 1; i < lines.length; i++) {
+            const line = lines[i].trim();
+            if (!line) continue;
+            
+            const values = line.split(';');
+            const procedureKey = values[0].trim();
+            const procedure = map[procedureKey];
+            
+            console.log('Processando linha:', procedureKey, '→', procedure);
+            
+            if (!procedure) {
+                console.warn('Procedimento não mapeado:', procedureKey);
+                continue;
+            }
+            
+            for (let j = 1; j < values.length && j <= months.length; j++) {
+                const val = parseInt(values[j]) || 0;
+                monthlyData[j-1][procedure] = val;
+            }
+        }
+
+        console.log('Dados processados:', monthlyData);
+        return monthlyData;
+    } catch (error) {
+        console.error('Erro ao processar CSV:', error);
+        showError('Erro ao processar dados: ' + error.message);
+        return [];
+    }
+}
+
+function showError(message) {
+    const errorDiv = document.getElementById('errorMessage');
+    errorDiv.textContent = message;
+    errorDiv.style.display = 'block';
+}
+
+async function loadData() {
+    try {
+        // Dados CSV embutidos (evita problema de CORS)
+        const csvText = `Procedimento;2025/Jan;2025/Fev;2025/Mar;2025/Abr;2025/Mai;2025/Jun;2025/Jul;2025/Ago
+0201010410 BIOPSIA DE PROSTATA;12;30;16;38;22;24;25;21
+0202030105 DOSAGEM DE ANTIGENO PROSTATICO ESPECIFICO (PSA);3242;2715;678;4726;3046;2525;2956;3158
+0301010072 CONSULTA MEDICA EM ATENCAO ESPECIALIZADA;31023;37757;33989;41281;38992;40492;39624;39826`;
+        
+        console.log('CSV carregado:', csvText.substring(0, 200));
+        
+        chartData = parseCSV(csvText);
+        
+        if (chartData.length === 0) {
+            throw new Error('Nenhum dado foi processado do CSV');
+        }
+        
+        initChart();
+        createTable();
+        createSeriesSelector();
+    } catch (error) {
+        console.error('Erro ao carregar dados:', error);
+        showError('Erro ao processar dados: ' + error.message);
+    }
+}
+
+let mainChart;
+let selectedSeries = ['Consultas Especializadas','Exames de PSA','Biópsias de Próstata'];
+
+function initChart() {
+    const ctx = document.getElementById('mainChart').getContext('2d');
+    mainChart = new Chart(ctx, getConfig());
+}
+
+function getConfig() {
+    const labels = chartData.map(d => d.Mês);
+    const datasets = selectedSeries.map(series => ({
+        label: series,
+        data: chartData.map(d => d[series] || 0),
+        borderColor: colors[series],
+        backgroundColor: colors[series] + '90',
+        tension: 0.3,
+        type: (series === 'Consultas Especializadas') ? 'line' : 'bar',
+        yAxisID: (series === 'Consultas Especializadas') ? 'yConsultas' : 'yProcedimentos'
+    }));
+
+    return {
+        type: 'bar',
+        data: { labels, datasets },
+        options: { 
+            responsive: true, 
+            maintainAspectRatio: false,
+            scales: {
+                yConsultas: { 
+                    type: 'linear', 
+                    position: 'left', 
+                    beginAtZero: true,
+                    title: { display: true, text: 'Consultas' }
+                },
+                yProcedimentos: { 
+                    type: 'linear', 
+                    position: 'right', 
+                    beginAtZero: true, 
+                    grid: { drawOnChartArea: false },
+                    title: { display: true, text: 'Exames/Biópsias' }
+                }
+            }
+        }
+    };
+}
+
+function createSeriesSelector() {
+    const c = document.getElementById('seriesSelector');
+    c.innerHTML = '';
+    Object.keys(colors).forEach(series => {
+        const checked = selectedSeries.includes(series) ? 'checked' : '';
+        c.innerHTML += `<label style="cursor:pointer;"><input type="checkbox" ${checked} onchange="toggleSeries('${series}')"> ${series}</label>`;
+    });
+}
+
+function toggleSeries(s) {
+    const i = selectedSeries.indexOf(s);
+    if (i >= 0) {
+        selectedSeries.splice(i, 1);
+    } else {
+        selectedSeries.push(s);
+    }
+    mainChart.data.datasets = getConfig().data.datasets;
+    mainChart.update();
+}
+
+function createTable() {
+    const t = document.getElementById('dataTable');
+    if (chartData.length === 0) return;
+    
+    const cols = Object.keys(chartData[0]);
+    t.innerHTML = `<tr>${cols.map(c => `<th>${c}</th>`).join('')}</tr>` +
+        chartData.map(r => `<tr>${cols.map(c => `<td>${r[c] || 0}</td>`).join('')}</tr>`).join('');
+}
+
+// Font size adjustment logic
+let currentFontSize = 16; // Initial font size from CSS variable
+const minFontSize = 12;
+const maxFontSize = 24;
+
+function changeFontSize(delta) {
+    if (delta === 0) { // "Padrão" button
+        currentFontSize = 16;
+    } else {
+        currentFontSize += delta;
+        if (currentFontSize < minFontSize) currentFontSize = minFontSize;
+        if (currentFontSize > maxFontSize) currentFontSize = maxFontSize;
+    }
+    document.documentElement.style.setProperty('--base-font-size', `${currentFontSize}px`);
+}
+
+// Back to Top button logic
+let backToTopBtn = document.getElementById("backToTopBtn");
+
+// When the user scrolls down 20px from the top of the document, show the button
+window.onscroll = function() {
+    scrollFunction();
+    highlightNavLink(); // Call new function to highlight nav link
+};
+
+function scrollFunction() {
+  if (document.body.scrollTop > 200 || document.documentElement.scrollTop > 200) {
+    backToTopBtn.style.display = "block";
+  } else {
+    backToTopBtn.style.display = "none";
+  }
+}
+
+// When the user clicks on the button, scroll to the top of the document
+function topFunction() {
+  document.body.scrollTop = 0; // For Safari
+  document.documentElement.scrollTop = 0; // For Chrome, Firefox, IE and Opera
+}
+
+// Highlight navigation link based on scroll position
+function highlightNavLink() {
+    const sections = document.querySelectorAll('main section');
+    const navLinks = document.querySelectorAll('.nav-links-wrapper .nav-link'); // Seletor ajustado
+    let currentActive = null;
+
+    sections.forEach(section => {
+        const sectionTop = section.offsetTop - document.querySelector('nav').offsetHeight - 50; // Adjust for sticky nav height and some offset
+        const sectionBottom = sectionTop + section.offsetHeight;
+
+        if (window.scrollY >= sectionTop && window.scrollY < sectionBottom) {
+            currentActive = section.id;
+        }
+    });
+
+    navLinks.forEach(link => {
+        link.classList.remove('active');
+        if (link.getAttribute('href').substring(1) === currentActive) {
+            link.classList.add('active');
+        }
+    });
+
+    // Handle the case when at the very top, before the first section
+    if (window.scrollY < document.getElementById('sobre').offsetTop - document.querySelector('nav').offsetHeight - 50) {
+        navLinks.forEach(link => link.classList.remove('active'));
+    }
+}
+
+// NOVO CÓDIGO JAVASCRIPT PARA O HAMBÚRGUER
+document.addEventListener('DOMContentLoaded', function() {
+    const hamburger = document.querySelector('.hamburger');
+    const navLinksWrapper = document.querySelector('.nav-links-wrapper');
+    const navLinks = document.querySelectorAll('.nav-links-wrapper .nav-link'); // Seletor ajustado
+
+    // Esconde os links por padrão em telas maiores e exibe em formato flex
+    // Isso é importante para que os links apareçam na horizontal em desktop
+    if (window.innerWidth > 768) {
+        navLinksWrapper.style.display = 'flex';
+        // Garante que o nav-container justifique o conteúdo corretamente em desktop
+        document.querySelector('.nav-container').style.justifyContent = 'center';
+        document.querySelector('.nav-container').style.gap = '2rem';
+    } else {
+        // Em mobile, o nav-links-wrapper deve estar oculto por padrão
+        navLinksWrapper.style.display = 'none';
+        document.querySelector('.nav-container').style.justifyContent = 'space-between';
+        document.querySelector('.nav-container').style.gap = '0'; // Remove gap em mobile se houver
+    }
+
+    hamburger.addEventListener('click', function() {
+        navLinksWrapper.classList.toggle('active');
+        // Se o menu hambúrguer for clicado, e ele deve aparecer, esconde a lista de navegação normal
+        if (navLinksWrapper.classList.contains('active') && window.innerWidth <= 768) {
+            navLinksWrapper.style.display = 'flex';
+        } else if (!navLinksWrapper.classList.contains('active') && window.innerWidth <= 768) {
+             navLinksWrapper.style.display = 'none';
+        }
+    });
+
+    // Fechar o menu ao clicar em um link
+    navLinks.forEach(link => {
+        link.addEventListener('click', function() {
+            if (window.innerWidth <= 768) { // Apenas fechar em mobile
+                navLinksWrapper.classList.remove('active');
+                navLinksWrapper.style.display = 'none'; // Garante que ele esconda
+            }
+        });
+    });
+
+    // Fechar o menu se clicar fora dele (opcional)
+    document.addEventListener('click', function(event) {
+        if (window.innerWidth <= 768) { // Apenas fechar em mobile
+            if (!navLinksWrapper.contains(event.target) && !hamburger.contains(event.target) && navLinksWrapper.classList.contains('active')) {
+                navLinksWrapper.classList.remove('active');
+                navLinksWrapper.style.display = 'none'; // Garante que ele esconda
+            }
+        }
+    });
+
+    // Adiciona um listener para redimensionamento da janela
+    window.addEventListener('resize', function() {
+        if (window.innerWidth > 768) {
+            navLinksWrapper.style.display = 'flex'; // Em desktop, os links devem estar sempre visíveis
+            navLinksWrapper.classList.remove('active'); // Remove a classe active para garantir
+            document.querySelector('.nav-container').style.justifyContent = 'center';
+            document.querySelector('.nav-container').style.gap = '2rem';
+        } else {
+            // Em mobile, se o menu não estiver ativo, ele deve estar oculto
+            if (!navLinksWrapper.classList.contains('active')) {
+                navLinksWrapper.style.display = 'none';
+            }
+            document.querySelector('.nav-container').style.justifyContent = 'space-between';
+            document.querySelector('.nav-container').style.gap = '0';
+        }
+    });
+});
+
+// NOVO CÓDIGO JAVASCRIPT PARA LEITURA DE SEÇÕES
+const synth = window.speechSynthesis; // Objeto global para a API de fala
+let currentUtterance = null; // Para armazenar a fala atual e poder interrompê-la
+
+function readSectionContent(sectionId) {
+    if (!synth) {
+        alert('Seu navegador não suporta a API de Síntese de Fala.');
+        return;
+    }
+
+    // Interrompe qualquer fala em andamento
+    if (synth.speaking && currentUtterance) {
+        synth.cancel();
+    }
+
+    const section = document.getElementById(sectionId);
+    if (!section) return;
+
+    // Clonar o elemento para evitar remover elementos do DOM original
+    const tempSection = section.cloneNode(true);
+
+    // Remover elementos interativos e de navegação para uma leitura mais limpa
+    tempSection.querySelectorAll('.hamburger, .nav-link, .read-button, button, a').forEach(el => el.remove());
+    tempSection.querySelectorAll('table, canvas, .chart-container, .error-message, .series-selector').forEach(el => el.remove());
+    tempSection.querySelectorAll('.logo-container, .font-size-buttons').forEach(el => el.remove());
+
+
+    // Extrair texto de todos os nós de texto dentro da seção clonada
+    let textToSpeak = '';
+    const walker = document.createTreeWalker(tempSection, NodeFilter.SHOW_TEXT, null, false);
+    let node;
+    while (node = walker.nextNode()) {
+        const parentTag = node.parentNode.tagName.toLowerCase();
+        // Evita ler texto de scripts ou estilos
+        if (parentTag !== 'script' && parentTag !== 'style') {
+            textToSpeak += node.nodeValue.trim() + ' ';
+        }
+    }
+    
+    textToSpeak = textToSpeak.replace(/\s+/g, ' ').trim(); // Normaliza múltiplos espaços
+
+    if (textToSpeak) {
+        currentUtterance = new SpeechSynthesisUtterance(textToSpeak);
+        currentUtterance.lang = 'pt-BR'; // Define o idioma para português do Brasil
+        currentUtterance.rate = 1; // Velocidade da fala (1 é normal)
+        currentUtterance.pitch = 1; // Tom da fala (1 é normal)
+
+        // Tenta encontrar uma voz em português do Brasil
+        const voices = synth.getVoices();
+        const ptbrVoice = voices.find(voice => voice.lang === 'pt-BR' && voice.localService);
+        if (ptbrVoice) {
+            currentUtterance.voice = ptbrVoice;
+        } else {
+            console.warn('Voz em português do Brasil não encontrada. Usando voz padrão.');
+        }
+
+        synth.speak(currentUtterance);
+    } else {
+        console.warn('Nenhum texto encontrado para ler nesta seção.');
+    }
+}
+
+
+loadData();
+highlightNavLink(); // Call on load to set initial active link
+</script>
+
+</body>
+</html>
